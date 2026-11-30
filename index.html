@@ -19,7 +19,7 @@ h1{font-size:1.45rem;margin:0 0 4px}
 .info p{margin:.3rem 0}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row label{flex:1 1 200px;font-size:.9rem;color:var(--muted)}
-input[type=text]{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input[type=text],input[type=number],select{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
 fieldset{border:0;margin:0;padding:0}
 legend{padding:0;font-weight:600;margin-bottom:10px}
 legend span{color:var(--muted);font-weight:500;margin-right:6px}
@@ -37,6 +37,11 @@ button{font:inherit;font-weight:600;padding:12px 20px;border-radius:12px;border:
 .sec{background:transparent;color:var(--accent)}
 .cnt{color:var(--muted);margin-left:auto;font-size:.9rem}
 #res{display:none}
+.ck{margin-bottom:10px}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.ck input{margin-top:5px;accent-color:var(--accent)}
+ol{padding-left:20px;margin:6px 0}
+.hd{font-weight:600;margin-bottom:8px}
 .badge{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:700;color:#fff;font-size:1.15rem}
 .big{font-size:2.6rem;font-weight:700;line-height:1;margin:8px 0}
 .big small{font-size:1rem;color:var(--muted);font-weight:500}
@@ -54,6 +59,38 @@ button{font:inherit;font-weight:600;padding:12px 20px;border-radius:12px;border:
 <body>
 <main>
 <h1>PedeSpeak: Asesmen Kecemasan Berbicara</h1>
+<section id="consent">
+<p class="sub"><strong>LEMBAR PERSETUJUAN (INFORMED CONSENT)</strong><br>Penggunaan Virtual Reality (VR) pada Media PedeSpeak</p>
+<div class="card info">
+<p><strong>Halo!</strong></p>
+<p>PedeSpeak merupakan media berbasis Virtual Reality (VR) yang dirancang sebagai sarana latihan berbicara melalui lingkungan virtual. Media ini memberikan kesempatan kepada pengguna untuk berlatih berbicara dan membangun kepercayaan diri dalam menyampaikan pendapat atau berbicara di depan audiens.</p>
+<p>Sebelum menggunakan media PedeSpeak, silakan membaca dan memahami beberapa informasi berikut:</p>
+<ol>
+<li>Penggunaan PedeSpeak dilakukan melalui perangkat Virtual Reality (VR).</li>
+<li>Pengguna akan diarahkan untuk mengikuti aktivitas latihan berbicara dalam lingkungan virtual.</li>
+<li>Penggunaan media ini bertujuan untuk memberikan pengalaman latihan berbicara dalam situasi yang disimulasikan.</li>
+<li>Selama penggunaan VR, beberapa pengguna mungkin mengalami ketidaknyamanan, seperti pusing, mual, mata lelah, atau disorientasi.</li>
+<li>Pengguna berhak menyampaikan ketidaknyamanan dan menghentikan penggunaan VR kapan saja.</li>
+<li>Keikutsertaan dalam kegiatan ini bersifat sukarela dan tidak disertai paksaan.</li>
+</ol>
+</div>
+<div class="card row">
+<div class="hd" style="flex:1 1 100%">A. Identitas Responden</div>
+<label>Nama lengkap<input type="text" id="nama" autocomplete="name"></label>
+<label>Usia<input type="number" id="usia" min="5" max="99" inputmode="numeric"></label>
+<label>Jenis kelamin<select id="jk"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></label>
+</div>
+<div class="card"><div class="hd">B. Pernyataan Persetujuan</div><div id="bq"></div></div>
+<div class="card"><div class="hd">C. Persetujuan Akhir</div>
+<p>Dengan ini, saya menyatakan bahwa saya telah membaca dan memahami informasi yang diberikan mengenai penggunaan media PedeSpeak berbasis Virtual Reality (VR). Saya bersedia mengikuti kegiatan penggunaan media tersebut secara sukarela dan tanpa paksaan dari pihak mana pun.</p>
+<p><strong>Pernyataan Persetujuan:</strong></p>
+<div class="ck" id="cf"></div></div>
+<div class="err" id="cerr" role="alert"></div>
+<button class="pri" id="lanjut" type="button">Lanjutkan ke Asesmen</button>
+<div class="card" id="tolak" hidden style="margin-top:14px"><strong>Terima kasih.</strong> Karena ada pernyataan yang belum disetujui, kamu belum dapat melanjutkan ke asesmen. Keikutsertaan bersifat sukarela. Jika ada pertanyaan, sampaikan kepada fasilitator.</div>
+</section>
+
+<div id="quiz" hidden>
 <p class="sub">Isi 20 pernyataan di bawah ini. Skor dan level latihanmu akan muncul otomatis.</p>
 
 <div class="card info">
@@ -61,10 +98,7 @@ button{font:inherit;font-weight:600;padding:12px 20px;border-radius:12px;border:
 <p class="note">STS = Sangat Tidak Sesuai · TS = Tidak Sesuai · S = Sesuai · SS = Sangat Sesuai</p>
 </div>
 
-<div class="card row">
-<label>Nama (opsional)<input type="text" id="nama" autocomplete="name"></label>
-<label>Kelas (opsional)<input type="text" id="kelas"></label>
-</div>
+
 
 <div id="qs"></div>
 
@@ -88,6 +122,7 @@ button{font:inherit;font-weight:600;padding:12px 20px;border-radius:12px;border:
 <p class="note">Skor makin tinggi berarti kecemasan berbicara makin tinggi. Hasil ini alat skrining untuk menentukan level latihan, bukan diagnosis. Jika kamu merasa sangat tertekan, ceritakan kepada guru BK.</p>
 <div class="bar"><button class="pri" id="cp" type="button">Salin Hasil</button><button class="sec" id="ul" type="button">Isi Ulang</button></div>
 </section>
+</div>
 </main>
 <script>
 // [pernyataan, jenis]; urutan = nomor soal; ganjil = Industry vs Inferiority, genap = Identity vs Role Confusion
@@ -118,6 +153,26 @@ var LV={
 Easy:{c:"var(--easy)",k:"Kecemasan tinggi",d:"Kamu akan mulai dari simulasi paling ramah: audiens kecil yang suportif, waktu bicara singkat, dan banyak umpan balik positif. Pelan-pelan saja, tiap latihan akan menambah keberanianmu."},
 Middle:{c:"var(--mid)",k:"Kecemasan sedang",d:"Kamu siap dengan simulasi menengah: audiens lebih banyak dan sesekali ada pertanyaan atau gangguan ringan. Kamu sudah punya modal keberanian, tinggal diasah."},
 Hard:{c:"var(--hard)",k:"Kecemasan rendah",d:"Kamu siap menghadapi simulasi tantangan: audiens besar, pertanyaan tak terduga, dan situasi yang menekan. Gunakan ini untuk menguji dan mengasah kemampuanmu."}
+};
+var ID={nama:'',usia:'',jk:''};
+var B=[
+['Apakah Anda telah membaca dan memahami informasi mengenai penggunaan media PedeSpeak berbasis Virtual Reality (VR)?','Ya, saya telah membaca dan memahaminya.','Tidak.'],
+['Apakah Anda bersedia menggunakan media PedeSpeak berbasis VR untuk mengikuti aktivitas latihan berbicara dalam lingkungan virtual?','Ya, saya bersedia.','Tidak, saya tidak bersedia.'],
+['Apakah Anda memahami bahwa penggunaan perangkat VR dapat menimbulkan ketidaknyamanan, seperti pusing, mual, atau mata lelah?','Ya, saya memahami.','Tidak.'],
+['Apakah Anda bersedia menyampaikan kepada fasilitator apabila mengalami ketidaknyamanan selama menggunakan VR?','Ya, saya bersedia.','Tidak.']
+];
+function rad(n,a,b){return '<label><input type="radio" name="'+n+'" value="y"> '+a+'</label><label><input type="radio" name="'+n+'" value="n"> '+b+'</label>';}
+document.getElementById('bq').innerHTML=B.map(function(q,i){return '<fieldset class="ck"><legend><span>'+(i+1)+'.</span>'+q[0]+'</legend>'+rad('b'+(i+1),q[1],q[2])+'</fieldset>';}).join('');
+document.getElementById('cf').innerHTML=rad('cf','Saya SETUJU untuk menggunakan media PedeSpeak berbasis Virtual Reality (VR).','Saya TIDAK SETUJU untuk menggunakan media PedeSpeak berbasis Virtual Reality (VR).');
+document.getElementById('lanjut').onclick=function(){
+ var e=document.getElementById('cerr'),tk=document.getElementById('tolak'),nm=document.getElementById('nama').value.trim(),us=document.getElementById('usia').value.trim(),jk=document.getElementById('jk').value;
+ var v=['b1','b2','b3','b4','cf'].map(function(n){var x=document.querySelector('input[name='+n+']:checked');return x?x.value:null;});
+ tk.hidden=true;
+ if(!nm||!us||!jk||v.indexOf(null)>-1){e.textContent='Lengkapi dulu identitas dan semua pilihan persetujuan.';return;}
+ e.textContent='';
+ if(v.indexOf('n')>-1){tk.hidden=false;tk.scrollIntoView({behavior:'smooth',block:'center'});return;}
+ ID={nama:nm,usia:us,jk:jk};
+ document.getElementById('consent').hidden=true;document.getElementById('quiz').hidden=false;window.scrollTo(0,0);
 };
 var qs=document.getElementById("qs");
 Q.forEach(function(q,i){
@@ -157,7 +212,7 @@ document.getElementById("hit").onclick=function(){
  document.getElementById("f1").style.width=((s1-10)/30*100)+"%";document.getElementById("f2").style.width=((s2-10)/30*100)+"%";
  var d=s1-s2;
  document.getElementById("dom").textContent=Math.abs(d)<3?"Kedua tahap relatif seimbang.":(d>0?"Kecemasan lebih menonjol pada aspek rasa mampu dan kompetensi (Industry vs Inferiority).":"Kecemasan lebih menonjol pada aspek jati diri dan penilaian sosial (Identity vs Role Confusion).");
- var nm=document.getElementById("nama").value.trim(),kl=document.getElementById("kelas").value.trim();
+ var nm=ID.nama,kl=ID.usia+" th, "+ID.jk;
  last="PedeSpeak"+(nm?" | "+nm:"")+(kl?" | "+kl:"")+"\nSkor: "+t+"/80 ("+L.k+")\nLevel: "+key+"\nIndustry vs Inferiority: "+s1+"/40\nIdentity vs Role Confusion: "+s2+"/40";
  var r=document.getElementById("res");r.style.display="block";r.scrollIntoView({behavior:"smooth",block:"start"});
 };
