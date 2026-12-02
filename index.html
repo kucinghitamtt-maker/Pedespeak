@@ -73,6 +73,7 @@ ol{padding-left:20px;margin:6px 0}
 <li>Pengguna berhak menyampaikan ketidaknyamanan dan menghentikan penggunaan VR kapan saja.</li>
 <li>Keikutsertaan dalam kegiatan ini bersifat sukarela dan tidak disertai paksaan.</li>
 </ol>
+<p class="note">Data identitas dan hasil asesmen akan disimpan dan hanya digunakan untuk keperluan pengembangan dan evaluasi media PedeSpeak, serta hanya dapat diakses oleh tim dan dosen pembimbing.</p>
 </div>
 <div class="card row">
 <div class="hd" style="flex:1 1 100%">A. Identitas Responden</div>
@@ -120,7 +121,8 @@ ol{padding-left:20px;margin:6px 0}
 <div class="mini"><div class="t"><span>Identity vs Role Confusion</span><span id="s2"></span></div><div class="tr"><div class="f" id="f2"></div></div></div>
 <p id="dom" class="note"></p>
 <p class="note">Skor makin tinggi berarti kecemasan berbicara makin tinggi. Hasil ini alat skrining untuk menentukan level latihan, bukan diagnosis. Jika kamu merasa sangat tertekan, ceritakan kepada guru BK.</p>
-<div class="bar"><button class="pri" id="cp" type="button">Salin Hasil</button><button class="sec" id="ul" type="button">Isi Ulang</button></div>
+<p class="note" id="st"></p>
+<div class="bar"><button class="pri" id="cp" type="button">Salin Hasil</button><button class="pri" id="dl" type="button">Unduh Hasil</button><button class="sec" id="ul" type="button">Isi Ulang</button></div>
 </section>
 </div>
 </main>
@@ -155,6 +157,26 @@ Middle:{c:"var(--mid)",k:"Kecemasan sedang",d:"Kamu siap dengan simulasi menenga
 Hard:{c:"var(--hard)",k:"Kecemasan rendah",d:"Kamu siap menghadapi simulasi tantangan: audiens besar, pertanyaan tak terduga, dan situasi yang menekan. Gunakan ini untuk menguji dan mengasah kemampuanmu."}
 };
 var ID={nama:'',usia:'',jk:''};
+// Tempel URL web app Google Apps Script di sini agar jawaban tersimpan ke Google Sheets. Kosongkan jika tidak dipakai.
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxefQzwLy9oTDDT0mV6qwkmOCorEwtF5XPXgHOvkKhlMzpVLVd7Ma2Hdw43KCn6Q3LY/exec';
+var sent=false,rec=null;
+function kirim(){
+ var st=document.getElementById('st');
+ if(!SCRIPT_URL||sent||!rec)return;
+ sent=true;st.textContent='Mengirim data...';
+ fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)}).then(function(){st.textContent='Data terkirim.';},function(){sent=false;st.textContent='Data belum terkirim. Periksa koneksi internet, lalu tekan Lihat Hasil lagi.';});
+}
+function esc(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+document.getElementById('dl').onclick=function(){
+ if(!rec)return;
+ var h=['Waktu','Nama','Usia','Jenis Kelamin','Persetujuan','Skor Total','Level','Skor Industry vs Inferiority','Skor Identity vs Role Confusion'];
+ for(var i=1;i<=20;i++)h.push('P'+i);
+ var row=[rec.waktu,rec.nama,rec.usia,rec.jk,rec.setuju,rec.total,rec.level,rec.s1,rec.s2].concat(rec.jawaban);
+ var csv='\ufeff'+h.map(esc).join(',')+'\r\n'+row.map(esc).join(',');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ a.download='hasil-pedespeak-'+(rec.nama.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'siswa')+'.csv';
+ document.body.appendChild(a);a.click();a.remove();
+};
 var B=[
 ['Apakah Anda telah membaca dan memahami informasi mengenai penggunaan media PedeSpeak berbasis Virtual Reality (VR)?','Ya, saya telah membaca dan memahaminya.','Tidak.'],
 ['Apakah Anda bersedia menggunakan media PedeSpeak berbasis VR untuk mengikuti aktivitas latihan berbicara dalam lingkungan virtual?','Ya, saya bersedia.','Tidak, saya tidak bersedia.'],
@@ -189,11 +211,11 @@ qs.addEventListener("change",function(e){
 });
 var last="";
 document.getElementById("hit").onclick=function(){
- var miss=[],t=0,s1=0,s2=0;
+ var miss=[],t=0,s1=0,s2=0,raw=[];
  Q.forEach(function(q,i){
   var n=i+1,el=document.querySelector('input[name=q'+n+']:checked'),card=document.getElementById("c"+n);
   if(!el){miss.push(n);card.classList.add("miss");return;}
-  var v=+el.value;if(q[1]==="U")v=5-v;
+  var v=+el.value;raw[i]=v;if(q[1]==="U")v=5-v;
   t+=v;if(n%2)s1+=v;else s2+=v;
  });
  var err=document.getElementById("err");
@@ -214,6 +236,7 @@ document.getElementById("hit").onclick=function(){
  document.getElementById("dom").textContent=Math.abs(d)<3?"Kedua tahap relatif seimbang.":(d>0?"Kecemasan lebih menonjol pada aspek rasa mampu dan kompetensi (Industry vs Inferiority).":"Kecemasan lebih menonjol pada aspek jati diri dan penilaian sosial (Identity vs Role Confusion).");
  var nm=ID.nama,kl=ID.usia+" th, "+ID.jk;
  last="PedeSpeak"+(nm?" | "+nm:"")+(kl?" | "+kl:"")+"\nSkor: "+t+"/80 ("+L.k+")\nLevel: "+key+"\nIndustry vs Inferiority: "+s1+"/40\nIdentity vs Role Confusion: "+s2+"/40";
+ rec={waktu:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}),nama:ID.nama,usia:ID.usia,jk:ID.jk,setuju:'Setuju',total:t,level:key,s1:s1,s2:s2,jawaban:raw};kirim();
  var r=document.getElementById("res");r.style.display="block";r.scrollIntoView({behavior:"smooth",block:"start"});
 };
 document.getElementById("cp").onclick=function(){
@@ -225,7 +248,7 @@ document.getElementById("cp").onclick=function(){
 document.getElementById("ul").onclick=function(){
  document.querySelectorAll("#qs input").forEach(function(i){i.checked=false;});
  document.querySelectorAll(".card.miss").forEach(function(c){c.classList.remove("miss");});
- document.getElementById("res").style.display="none";
+ document.getElementById("res").style.display="none";sent=false;document.getElementById('st').textContent='';
  document.getElementById("cnt").textContent="Terjawab 0/20";
  window.scrollTo({top:0,behavior:"smooth"});
 };
